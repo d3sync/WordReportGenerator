@@ -1,0 +1,98 @@
+﻿<Window x:Class="WordReportGenerator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WordReportGenerator"
+        Title="Word Report Generator"
+        Width="700" Height="500"
+        MinWidth="500" MinHeight="350"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <local:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Template selection -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="Template:" VerticalAlignment="Center"
+                       Margin="0,0,8,0" FontWeight="SemiBold" />
+            <TextBox Grid.Column="1" x:Name="TemplatePathBox" IsReadOnly="True"
+                     VerticalAlignment="Center" Margin="0,0,8,0" Padding="4" />
+            <Button Grid.Column="2" x:Name="BrowseButton" Content="Browse…"
+                    Padding="12,4" Click="BrowseButton_Click" />
+        </Grid>
+
+        <!-- Placeholder data grid -->
+        <DataGrid Grid.Row="1" x:Name="PlaceholderGrid"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  CanUserReorderColumns="False"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  AlternatingRowBackground="#F9F9F9"
+                  BorderBrush="#CCCCCC"
+                  BorderThickness="1"
+                  Margin="0,0,0,12">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Placeholder" Binding="{Binding DisplayName}"
+                                    IsReadOnly="True" Width="*"
+                                    FontWeight="SemiBold">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            <Setter Property="Margin" Value="6,4" />
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
+                <!-- Value column: shows TextBox for text, Button for tables -->
+                <DataGridTemplateColumn Header="Value" Width="2*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <!-- Simple text placeholder -->
+                                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                         Visibility="{Binding IsTable, Converter={StaticResource InverseBoolToVis}}"
+                                         BorderThickness="0" Padding="6,4"
+                                         Background="Transparent"
+                                         VerticalContentAlignment="Center" />
+
+                                <!-- Table placeholder -->
+                                <StackPanel Orientation="Horizontal"
+                                            Visibility="{Binding IsTable, Converter={StaticResource BoolToVis}}">
+                                    <Button Content="📋 Edit Table…" Padding="10,3" Margin="4,2"
+                                            Click="EditTable_Click" Tag="{Binding}" />
+                                    <TextBlock Text="{Binding TableSummary}" VerticalAlignment="Center"
+                                               Margin="6,0,0,0" Foreground="#666666" FontStyle="Italic" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Actions -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center"
+                       Margin="0,0,16,0" Foreground="Green" />
+            <Button x:Name="GenerateButton" Content="Generate Report"
+                    Padding="16,6" FontWeight="SemiBold"
+                    IsEnabled="False" Click="GenerateButton_Click" />
+        </StackPanel>
+    </Grid>
+</Window>
